@@ -9,7 +9,10 @@ function heartbeat() {
 }
 
 function joinRoom (socket, room) {
-  if (typeof room !== 'string' || room.length < 5 || room.length > 20) socket.terminate();
+  if (typeof room !== 'string' || room.length < 5 || room.length > 20) {
+    socket.terminate();
+    return;
+  }
   if (!rooms[room]) rooms[room] = new Room(room);
 
   rooms[room].join(socket);
@@ -41,6 +44,11 @@ wss.on('connection', function connection(ws, req) {
   ws.ip = req.socket.remoteAddress;
   ws.on('pong', heartbeat);
   ws.on('message', handleMessage);
+  ws.on('close', function close() {
+    if (!ws.room) return;
+    ws.room.leave(ws);
+    if (ws.room.sockets.length === 0) delete rooms[ws.room.name];
+  });
   ws.lastSent = 0;
 });
  

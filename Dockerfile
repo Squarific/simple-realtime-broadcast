@@ -1,5 +1,5 @@
 # Base image
-FROM node:current AS build
+FROM node:26.15.1-bookworm AS build
 
 
 WORKDIR /usr/src/app

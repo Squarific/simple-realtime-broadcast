@@ -24,7 +24,7 @@ class Room {
      */
     leave (socket) {
         let index;
-        while (index = this.sockets.indexOf(socket) > -1) {
+        while ((index = this.sockets.indexOf(socket)) > -1) {
             this.sockets.splice(index, 1);
         }
     }

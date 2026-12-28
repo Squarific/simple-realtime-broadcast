@@ -17,6 +17,6 @@
   },
   "homepage": "https://github.com/Squarific/doweallthinkthesame#readme",
   "dependencies": {
-    "ws": "^7.4.0"
+    "ws": "^8.23.4"
   }
 }

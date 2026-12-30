@@ -26,8 +26,19 @@ function cleanEmptyRooms () {
   // TODO also call this every so often
 }
 
-function handleMessage (message) {
+function decodeMessage (message, isBinary) {
+  if (isBinary) return null;
+  if (typeof message === 'string') return message;
+  if (Array.isArray(message)) return Buffer.concat(message).toString('utf8');
+  if (message instanceof ArrayBuffer) return Buffer.from(message).toString('utf8');
+  if (Buffer.isBuffer(message)) return message.toString('utf8');
+  return null;
+}
+
+function handleMessage (message, isBinary) {
   if (Date.now() - this.lastSent < MIN_TIME_BETWEEN_MESSAGES_OF_ONE_CLIENT) return;
+  message = decodeMessage(message, isBinary);
+  if (message === null) return;
   if (!this.room) return joinRoom(this, message);
   if (message.length > 128) return;
   this.room.broadcastFrom(this, message);

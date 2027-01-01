@@ -1,8 +1,9 @@
 const WebSocket = require('ws');
 const Room = require('./libraries/Room.js');
-const rooms = {};
+const rooms = Object.create(null);
 
 const MIN_TIME_BETWEEN_MESSAGES_OF_ONE_CLIENT = 40;
+const MAX_ROOMS = 5000;
  
 function heartbeat() {
   this.isAlive = true;
@@ -13,7 +14,13 @@ function joinRoom (socket, room) {
     socket.terminate();
     return;
   }
-  if (!rooms[room]) rooms[room] = new Room(room);
+  if (!rooms[room]) {
+    if (Object.keys(rooms).length >= MAX_ROOMS) {
+      socket.terminate();
+      return;
+    }
+    rooms[room] = new Room(room);
+  }
 
   rooms[room].join(socket);
   socket.room = rooms[room];
